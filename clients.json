@@ -1,0 +1,33 @@
+json
+{
+  "joes-coffee": {
+    "name": "Joe's Coffee Shop",
+    "tagline": "Tap below to save our info, leave a review, or follow us!",
+    "logo": "logos/joes-coffee.png",
+    "googleReview": "https://g.page",
+    "instagram": "https://instagram.com",
+    "facebook": "https://facebook.com",
+    "tiktok": "https://tiktok.com",
+    "website": "https://joescoffee.com",
+    "contact": {
+      "phone": "+1-555-123-4567",
+      "email": "hello@joescoffee.com",
+      "address": "123 Main St, Orlando, FL 32801"
+    }
+  },
+  "bella-salon": {
+    "name": "Bella Hair Studio",
+    "tagline": "Love your hair? Leave us a quick Google review!",
+    "logo": "logos/bella-salon.png",
+    "googleReview": "https://g.page",
+    "instagram": "https://instagram.com",
+    "facebook": "",
+    "tiktok": "https://tiktok.com",
+    "website": "https://bellahairstudio.com",
+    "contact": {
+      "phone": "+1-555-987-6543",
+      "email": "book@bellahairstudio.com",
+      "address": "456 Oak Ave, Orlando, FL 32801"
+    }
+  }
+}
