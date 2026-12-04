@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Business Name - Connect & Review</title>
+  <title>Connect & Review</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
@@ -22,6 +22,7 @@
       border-radius: 20px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.08);
       text-align: center;
+      display: none;
     }
     .logo {
       width: 88px;
@@ -47,7 +48,6 @@
       color: #fff;
       border: none;
       cursor: pointer;
-      transition: transform 0.1s ease, opacity 0.2s ease;
     }
     .btn:active { transform: scale(0.98); opacity: 0.9; }
     .google { background: #4285F4; }
@@ -57,64 +57,115 @@
     .tiktok { background: #000000; }
     .website { background: #374151; }
     .footer { margin-top: 18px; font-size: 12px; color: #aaa; }
+    .error { color: #555; font-size: 16px; text-align: center; }
   </style>
 </head>
 <body>
 
-  <div class="card">
-    <!-- 1. UPLOAD logo.png INTO THIS SAME FOLDER ON GITHUB -->
-    <img src="logo.png" alt="Business Logo" class="logo">
+  <div id="loading" class="error">Loading...</div>
 
-    <!-- 2. EDIT BUSINESS NAME & TAGLINE -->
-    <h1>Joe's Coffee Shop</h1>
-    <p>Tap below to save our info, leave a review, or follow us!</p>
+  <div id="card" class="card">
+    <img id="logo" src="" alt="Logo" class="logo">
+    <h1 id="name"></h1>
+    <p id="tagline"></p>
 
-    <!-- 3. PRIMARY ACTIONS -->
-    <a href="https://g.page" class="btn google" target="_blank">⭐ Leave a Google Review</a>
-    <button onclick="downloadVCard()" class="btn contact">📇 Save to Contacts</button>
+    <a id="btn-google" href="#" class="btn google" target="_blank">⭐ Leave a Google Review</a>
+    <button id="btn-contact" onclick="downloadVCard()" class="btn contact">📇 Save to Contacts</button>
+    <a id="btn-instagram" href="#" class="btn instagram" target="_blank">📸 Follow on Instagram</a>
+    <a id="btn-facebook" href="#" class="btn facebook" target="_blank">👍 Follow on Facebook</a>
+    <a id="btn-tiktok" href="#" class="btn tiktok" target="_blank">🎵 Follow on TikTok</a>
+    <a id="btn-website" href="#" class="btn website" target="_blank">🌐 Visit Our Website</a>
 
-    <!-- 4. SOCIAL MEDIA LINKS (Delete any you don't need) -->
-    <a href="https://instagram.com" class="btn instagram" target="_blank">📸 Follow on Instagram</a>
-    <a href="https://facebook.com" class="btn facebook" target="_blank">👍 Follow on Facebook</a>
-    <a href="https://tiktok.com" class="btn tiktok" target="_blank">🎵 Follow on TikTok</a>
-    <a href="https://yourclientwebsite.com" class="btn website" target="_blank">🌐 Visit Our Website</a>
-
-    <div class="footer">Powered by YourBrand</div>
+    <div class="footer">Powered by ShaneTap</div>
   </div>
 
-  <!-- 5. EDIT CONTACT DETAILS FOR THE "SAVE TO CONTACTS" BUTTON -->
   <script>
-    function downloadVCard() {
-      const contact = {
-        name: "Joe's Coffee Shop",
-        phone: "+1-555-123-4567",
-        email: "hello@joescoffee.com",
-        website: "https://joescoffee.com",
-        address: "123 Main St, Orlando, FL 32801"
-      };
+    let currentClient = null;
 
+    async function loadClient() {
+      const params = new URLSearchParams(window.location.search);
+      const clientId = params.get("c");
+
+      if (!clientId) {
+        document.getElementById("loading").textContent = "Card not configured.";
+        return;
+      }
+
+      try {
+        const res = await fetch("clients.json?t=" + new Date().getTime(), { cache: "no-store" });
+        const clients = await res.json();
+        const data = clients[clientId];
+
+        if (!data) {
+          document.getElementById("loading").textContent = "Business not found.";
+          return;
+        }
+
+        currentClient = data;
+        document.title = `${data.name} - Connect & Review`;
+        document.getElementById("name").textContent = data.name;
+        document.getElementById("tagline").textContent = data.tagline || "";
+
+        const logoEl = document.getElementById("logo");
+        if (data.logo) {
+          logoEl.src = data.logo;
+        } else {
+          logoEl.style.display = "none";
+        }
+
+        setLink("btn-google", data.googleReview);
+        setLink("btn-instagram", data.instagram);
+        setLink("btn-facebook", data.facebook);
+        setLink("btn-tiktok", data.tiktok);
+        setLink("btn-website", data.website);
+
+        if (!data.contact || (!data.contact.phone && !data.contact.email)) {
+          document.getElementById("btn-contact").style.display = "none";
+        }
+
+        document.getElementById("loading").style.display = "none";
+        document.getElementById("card").style.display = "block";
+      } catch (e) {
+        document.getElementById("loading").textContent = "Error loading profile.";
+      }
+    }
+
+    function setLink(id, url) {
+      const el = document.getElementById(id);
+      if (url && url.trim() !== "") {
+        el.href = url;
+      } else {
+        el.style.display = "none";
+      }
+    }
+
+    function downloadVCard() {
+      if (!currentClient || !currentClient.contact) return;
+      const c = currentClient.contact;
       const vcard = [
         "BEGIN:VCARD",
         "VERSION:3.0",
-        `FN:${contact.name}`,
-        `ORG:${contact.name}`,
-        `TEL;TYPE=WORK,VOICE:${contact.phone}`,
-        `EMAIL;TYPE=PREF,INTERNET:${contact.email}`,
-        `URL:${contact.website}`,
-        `ADR;TYPE=WORK:;;${contact.address}`,
+        `FN:${currentClient.name}`,
+        `ORG:${currentClient.name}`,
+        c.phone ? `TEL;TYPE=WORK,VOICE:${c.phone}` : "",
+        c.email ? `EMAIL;TYPE=PREF,INTERNET:${c.email}` : "",
+        currentClient.website ? `URL:${currentClient.website}` : "",
+        c.address ? `ADR;TYPE=WORK:;;${c.address}` : "",
         "END:VCARD"
-      ].join("\n");
+      ].filter(Boolean).join("\n");
 
       const blob = new Blob([vcard], { type: "text/vcard" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "contact.vcf";
+      a.download = `${currentClient.name.replace(/[^a-z0-9]/gi, "_").toLowerCase()}.vcf`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }
+
+    loadClient();
   </script>
 
 </body>
